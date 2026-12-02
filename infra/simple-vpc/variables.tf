@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region to deploy the VPC into."
   type        = string
-  default     = "us-east-2"
+  default     = "us-west-2"
 }
 
 variable "name" {
@@ -37,26 +37,4 @@ variable "environment" {
   description = "Environment tag applied to every resource."
   type        = string
   default     = "dev"
-}
-
-variable "log_retention_days" {
-  description = "Retention in days for the VPC flow log CloudWatch log group (minimum 365)."
-  type        = number
-  default     = 365
-
-  validation {
-    condition     = var.log_retention_days >= 365
-    error_message = "log_retention_days must be at least 365."
-  }
-}
-
-variable "kms_key_deletion_window_days" {
-  description = "Waiting period, in days, before the KMS key is deleted."
-  type        = number
-  default     = 30
-
-  validation {
-    condition     = var.kms_key_deletion_window_days >= 7 && var.kms_key_deletion_window_days <= 30
-    error_message = "kms_key_deletion_window_days must be between 7 and 30."
-  }
 }
