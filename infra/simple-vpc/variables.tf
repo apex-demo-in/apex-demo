@@ -16,16 +16,15 @@ variable "vpc_cidr" {
   default     = "10.20.0.0/16"
 }
 
-variable "subnet_cidr" {
-  description = "IPv4 CIDR block for the private subnet. Must sit inside vpc_cidr."
-  type        = string
-  default     = "10.20.1.0/24"
-}
+variable "subnet_cidrs" {
+  description = "IPv4 CIDR blocks for the private subnets. Each one is placed in a separate availability zone and must sit inside vpc_cidr."
+  type        = list(string)
+  default     = ["10.20.1.0/24", "10.20.2.0/24"]
 
-variable "availability_zone_index" {
-  description = "Index into the region's available availability zones for the subnet."
-  type        = number
-  default     = 0
+  validation {
+    condition     = length(var.subnet_cidrs) > 0
+    error_message = "subnet_cidrs must contain at least one CIDR block."
+  }
 }
 
 variable "owner" {

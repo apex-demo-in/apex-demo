@@ -13,8 +13,6 @@ locals {
   partition  = data.aws_partition.current.partition
   region     = data.aws_region.current.name
 
-  availability_zone = data.aws_availability_zones.available.names[var.availability_zone_index]
-
   flow_log_group_name = "/aws/vpc/${var.name}/flow-logs"
 }
 
@@ -72,7 +70,7 @@ resource "aws_kms_alias" "this" {
 }
 
 # ---------------------------------------------------------------------------
-# VPC and private subnet
+# VPC and private subnets
 # ---------------------------------------------------------------------------
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
@@ -93,14 +91,17 @@ resource "aws_default_security_group" "this" {
   }
 }
 
+# One private subnet per CIDR, spread across the region's availability zones.
 resource "aws_subnet" "private" {
+  count = length(var.subnet_cidrs)
+
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = var.subnet_cidr
-  availability_zone       = local.availability_zone
+  cidr_block              = var.subnet_cidrs[count.index]
+  availability_zone       = data.aws_availability_zones.available.names[count.index % length(data.aws_availability_zones.available.names)]
   map_public_ip_on_launch = false
 
   tags = {
-    Name = "${var.name}-private-${local.availability_zone}"
+    Name = "${var.name}-private-${count.index + 1}"
     tier = "private"
   }
 }
@@ -114,7 +115,9 @@ resource "aws_route_table" "private" {
 }
 
 resource "aws_route_table_association" "private" {
-  subnet_id      = aws_subnet.private.id
+  count = length(aws_subnet.private)
+
+  subnet_id      = aws_subnet.private[count.index].id
   route_table_id = aws_route_table.private.id
 }
 
